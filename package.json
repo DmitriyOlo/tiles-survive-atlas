@@ -1,0 +1,15 @@
+{
+  "name": "tiles-survive-atlas",
+  "version": "2026.12.15",
+  "private": true,
+  "description": "Съёмка карты Tiles Survive и сборка локального атласа",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node build.cjs test",
+    "tools": "node build.cjs tools",
+    "recognize": "node build.cjs recognize"
+  }
+}

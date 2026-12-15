@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Журнал сверки · Tiles Survive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e8f4f7;background:#0e202e;font:14px/1.5 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}a,button,input{font:inherit;color:inherit}button,a{cursor:pointer}a{color:#81e7cd;text-decoration:none}a:hover{text-decoration:underline}button,input{border-radius:7px;border:1px solid #3b5868;background:#163243;padding:8px 12px}button:hover,tr:hover{background:#23475a}button.active,tr.active{color:#b4ffeb;border-color:#62d4ba;background:#15504f}h1,h2,p{margin:0}h1{font-size:23px}h2{font-size:19px}small,.fine{font-size:13px;color:#b1c7d1}header,.row,nav{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+header,nav{padding:17px 24px;justify-content:space-between;border-bottom:1px solid #315062}nav{background:#122938}nav .row{gap:7px}input{min-width:220px;background:#0c1e2b}main{display:grid;grid-template-columns:1.55fr 1fr;min-height:0;flex:1}
+#body{display:flex;flex-direction:column;height:100dvh}section,aside{overflow:auto;scrollbar-color:#466575 transparent}table{width:100%;border-collapse:collapse;text-align:left}th,td{border-bottom:1px solid #294454;padding:11px 15px}th{position:sticky;top:0;background:#1a3545;color:#b1c7d1;font-size:12px}td{cursor:pointer}code{font:600 16px/1.2 Consolas,monospace}.old{color:#ffc792}.new{color:#8cf0d6}aside{background:#122938;border-left:1px solid #315062;padding:22px}aside p{margin:12px 0}.lead{font-size:28px;display:inline-block}#proof{border:1px solid #426071;background:#0c1d28;border-radius:8px;margin:17px 0;min-height:70px;padding:8px;display:grid;place-items:center}canvas{display:block;width:100%;height:auto}#method{padding:14px 0;border-top:1px solid #315062}#matches{color:#b1c7d1;padding:13px 15px}#focus{margin:16px 0}#focus span{color:#8eacbb;padding:0 12px}#help{margin-top:22px;border-top:1px solid #355263;padding-top:12px}summary{cursor:pointer}tr:focus-visible{outline:2px solid #65cfbf;outline-offset:-2px}
+[hidden]{display:none!important}@media(max-width:850px){#body{height:auto}main{display:flex;flex-direction:column}section{max-height:40dvh}th,td{padding:8px}header,nav{padding:13px}header .row{font-size:13px}nav button{padding:6px 8px}aside{border-left:0}}
+</style></head>
+<body><div id="body">
+<header><div><h1>Журнал сверки</h1><small>Съёмка 15.12.2026 · 803 подписи проверены · 31 исправление в 8 штатах</small></div>
+<div class="row"><a href="Союзы.html">Союзы</a><a href="Типы-карт-HD.html">Карты</a><a href="Сверка-тегов.csv" download>↓ Теги CSV</a><a href="Сверка-объектов.csv" download>↓ Объекты CSV</a></div></header>
+<nav><div class="row" id="tabs"></div><input id="q" type="search" placeholder="№ штата или тег" aria-label="Штат или тег"></nav>
+<main><section id="list"><table><thead><tr><th>Штат</th><th id="a">Было</th><th id="b">Стало</th><th>Объект</th><th>Ур.</th><th>Кадр</th></tr></thead><tbody id="tbody"></tbody></table><div id="matches"></div></section>
+<aside>
+<div id="detail">
+<h2 id="title"></h2><div id="focus"></div>
+<div id="proof"><canvas id="cut"></canvas><small id="msg"></small></div>
+<div id="coord" class="fine"></div><p id="method"></p>
+<div class="row"><a id="raw" target="_blank">Весь кадр ↗</a><a id="state">Союзы штата →</a><a id="typ">Макет →</a></div>
+</div>
+<details id="help" open><summary>Как проходила проверка</summary><p class="fine">Из 803 спорных записей 772 сохранили прежнее чтение. В 31 случае исправлена путаница между прописной <code>I</code> и строчной <code>l</code>.</p>
+<p class="fine">Для узких букв измерялось расстояние от верхнего края скобки до буквы с учётом повторных наблюдений. Неоднозначные подписи дополнительно проверены визуально. В № 768 сохранены обе формы, [BIG] и [BlG].</p>
+<p class="fine">В других вкладках приведены 74 восстановленных уровня, 6 типов объектов и 9 объединённых повторов. Для обрезанных подписей использованы совпадения позиций на однотипных картах.</p>
+<p class="fine">Каждая строка относится к отдельному объекту. В журнал вошли спорные чтения и уточнения. Другие ошибки распознавания в общем реестре возможны.</p></details>
+</aside></main></div>
+<script id="data" type="application/json">@@JSON</script>
+<script>
+const $=s=>document.getElementById(s),data=JSON.parse($('data').textContent);
+const flags=['Исправлены · 31','Подтверждены · 772','Все теги · 803','Уточнения · 80','Повторы · 9'];
+let tab=0,last,token=0;
+function select(row,el){
+ if(last)last.className='';last=el;el.className='active';
+ let [id,before,after,test,word,rank,method,more,shot,x,y,path]=row;
+ $('title').textContent='№ '+id+' · '+word+(rank?' · ур. '+rank:'');
+ $('focus').innerHTML=tab>=3?'<code class="new lead">'+after+'</code><span>'+test+'</span>':before!==after?'<code class="old lead">'+before+'</code><span>→</span><code class="new lead">'+after+'</code>':'<code class="new lead">'+after+'</code><span>подтверждён</span>';
+ $('coord').textContent='Кадр '+shot+'  ·  X '+x+'  ·  Y '+y+'  ·  пиксели исходника';
+ let note=tab>=3?method+'. '+(tab===3?test+' — ':'')+more:method+(more?' · отступ, пикс. (позиция буквы = значение) '+more:'');
+ $('method').textContent=note;
+ $('raw').href=path;$('state').href='Союзы.html#'+id;$('typ').href='Типы-карт-HD.html#'+id;
+ let n=++token,img=new Image(),c=$('cut');c.hidden=true;$('msg').textContent='Загрузка кадра…';
+ img.onload=()=>{
+   if(token!==n)return;
+   let left=Math.max(0,x-72),top=Math.max(0,y-30),w=Math.min(img.width-left,Math.max(305,word.length*15+190)),h=Math.min(img.height-top,89);
+   c.width=w*2;c.height=h*2;c.style.maxWidth=c.width+'px';c.getContext('2d').drawImage(img,left,top,w,h,0,0,c.width,c.height);c.hidden=false;$('msg').textContent='';
+ };
+ img.onerror=()=>{if(token===n)$('msg').textContent='Кадр не найден. Для просмотра нужна исходная папка MapSurveyHD.'};img.src=path;
+}
+function render(){
+ let q=$('q').value.trim().replace(/[\[\]№# ]/g,'').toLowerCase();
+ let rows=data.filter((r,i)=>(tab===0?r[3]==='исправлен':tab===1?r[3]==='подтверждён':tab===2?i<803:tab===3?i>=803&&r[3]!=='Повтор объекта':r[3]==='Повтор объекта')&&(!q||String(r[0])===q||r[1].toLowerCase().includes(q)||r[2].toLowerCase().includes(q)));
+ $('tabs').replaceChildren();flags.forEach((f,i)=>{let b=document.createElement('button');b.textContent=f;b.className=i===tab?'active':'';b.onclick=()=>{tab=i;render()};$('tabs').appendChild(b)});
+ $('a').textContent=tab>=3?'Тег':'Было';$('b').textContent=tab>=3?'Уточнение':'Стало';$('tbody').replaceChildren();$('list').scrollTop=0;
+ $('detail').hidden=!rows.length;$('matches').textContent=rows.length?'Строк в выборке — '+rows.length:'По запросу нет записей в этой вкладке.';
+ rows.forEach((r,i)=>{
+  let tr=document.createElement('tr');tr.tabIndex=0;
+  let before=tab>=3?r[2]:r[1],after=tab>=3?r[7]:'<code class="new">'+r[2]+'</code>';
+  tr.innerHTML='<td>'+r[0]+'</td><td><code class="'+(r[1]===r[2]?'':'old')+'">'+before+'</code></td><td>'+after+'</td><td>'+r[4]+'</td><td>'+(r[5]||'—')+'</td><td>'+r[8]+'</td>';
+  tr.onclick=()=>select(r,tr);tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(r,tr)}};$('tbody').appendChild(tr);
+  if(!i)select(r,tr);
+ });
+}
+$('q').oninput=render;render();
+</script></body></html>

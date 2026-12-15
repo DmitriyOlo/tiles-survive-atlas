@@ -1,0 +1,6 @@
+* -text whitespace=cr-at-eol
+*.jpg binary
+*.webp binary
+*.md text eol=lf
+*.cmd text eol=crlf
+src/world/style.css whitespace=cr-at-eol,-blank-at-eof

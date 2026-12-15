@@ -1,0 +1,11 @@
+/bin/
+/build/
+/dist/
+/node_modules/
+**/HD-*/
+*.exe
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+.env*

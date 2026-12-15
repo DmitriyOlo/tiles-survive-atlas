@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Атлас штатов · Типы карт</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e8f4f7;background:#0e202e;font:14px/1.45 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}a,button,input,select{font:inherit;color:inherit}button,a,select{cursor:pointer}a{text-decoration:none;color:#81e7cd}a:hover{text-decoration:underline}button,select,input{border:1px solid #3b5868;background:#163243;border-radius:7px;padding:8px 11px}button:hover,select:hover{background:#23475a}button.active,button[aria-pressed=true]{color:#a7fce9;border-color:#62d4ba;background:#15504f}h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.4px}h2{font-size:19px}small,.fine{font-size:12px;color:#b1c7d1}header,.row,.end,.ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{padding:14px 21px;border-bottom:1px solid #315062;justify-content:space-between}header .logo{width:37px;height:37px}header b{font-weight:600}.row,.end{gap:9px}.end{margin-left:auto}.body{height:100dvh;display:flex;flex-direction:column}main{display:grid;grid-template-columns:255px minmax(0,1fr) 239px;min-height:0;flex:1}
+aside,article{overflow:auto;background:#122938;padding:15px 14px;scrollbar-color:#466575 transparent;display:flex;flex-direction:column;gap:15px}
+label,.label{display:block;color:#a6becb;font-size:12px;letter-spacing:.5px;font-weight:600;margin-bottom:8px}
+form{display:flex;gap:6px;max-width:100%}input{width:100%;min-width:0;background:#0c1e2b}input::placeholder{color:#8eacbb}
+#kinds{display:grid;gap:5px}#kinds button,.legend button{display:flex;gap:9px;align-items:center;text-align:left;width:100%;line-height:1.28;padding:10px 9px}#kinds button b,.legend button b{margin-left:auto;font-size:13px;font-weight:600}#kinds span{font-size:11px;color:#aac0ca}#kinds .active span{color:#78f3d9}
+#ids{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#ids button{padding:5px 0;font-size:13px}#ids button.variant{border-color:#6ab39e}
+section{min-width:0;display:flex;flex-direction:column;overflow:hidden;border-inline:1px solid #334d5b}
+.ctl{padding:11px 15px;justify-content:space-between;gap:10px}.ctl h2{line-height:1.2}.ctl button{padding:6px 10px}.ctl .row{gap:5px}
+#view{flex:1;min-height:200px;background:#eef4f3;position:relative;overflow:hidden;touch-action:none;cursor:grab}#view:active{cursor:grabbing}#map{position:absolute;inset:0;transform-origin:center;user-select:none}#map svg,#map img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}#map .point{cursor:help}#map #objects .point:hover{opacity:1!important;filter:drop-shadow(0 0 6px #193949)}
+#note{padding:10px 16px;font-size:12px;color:#b6cdd6}.legend{display:grid;gap:4px}.legend button{border:1px solid transparent;background:transparent;padding:6px;font-size:13px}.legend button:hover{background:#203e50}.legend button.active{border-color:#54c6b0;background:#204251}
+.legend i{width:16px;height:16px;flex:0 0 16px;border:1.5px solid white}.circle{border-radius:100%}.diamond{transform:rotate(45deg) scale(.8)}.hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}.star{clip-path:polygon(50% 0,66% 32%,100% 37%,74% 61%,81% 100%,50% 81%,19% 100%,26% 61%,0 37%,34% 32%)}
+#levels,#shore{width:100%}#links{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}#links a{padding:4px 0}article>div,article>details{border-bottom:1px solid #345060;padding-bottom:14px}article p{font-size:13px;color:#c0d3da;margin-top:8px}article h2{font-size:17px}summary{cursor:pointer;color:#86e2cf;font-size:13px}
+#empty{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;padding:24px;color:#244658;gap:10px}#empty h2{font-size:31px}#empty p{max-width:380px}#empty button{color:white}
+#error{color:#ffc792;font-size:13px}#error:empty{display:none}.export{display:flex;gap:6px;margin-bottom:7px}.export button{flex:1;color:#a5f4e3}#bridge{font-size:13px}#bridge a{padding:5px 0}#focus{color:#ffda8b;font-size:13px}#scale{font-size:13px;min-width:63px}
+[hidden]{display:none!important}button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #67e9cc;outline-offset:1px}
+@media(max-width:1110px){main{grid-template-columns:213px minmax(0,1fr) 208px}aside,article{padding:12px 10px}.ctl{padding:9px}.ctl h2{font-size:16px}#kinds button{font-size:13px}.export button{padding:7px}header{padding:10px 15px}#bridge{gap:12px}}
+@media(max-width:850px){.body{height:auto}main{display:flex;flex-direction:column}aside{max-height:300px}#kinds{grid-template-columns:1fr 1fr}#ids{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}section{height:72dvh;min-height:490px}article{display:grid;grid-template-columns:1fr 1fr}article>div{min-width:0}header h1{font-size:18px}}
+</style></head>
+<body><div class="body">
+<header>
+<div class="row"><svg class="logo" viewBox="0 0 40 40" fill="none" stroke="#7ee8cf" stroke-width="2" stroke-linejoin="round"><path d="M2 14 20 3l18 11-18 11Z" fill="#227e75"/><path d="M2 21l18 11 18-11M2 28l18 11 18-11M12 9l18 10M12 20 29 9"/></svg><div><h1>Типы карт штатов</h1><small>15 декабря 2026 · 448 живых штатов · 669 руин</small></div></div>
+<nav id="bridge" class="row">@@LINKS</nav>
+</header>
+<main>
+<aside id="left">
+<div><label for="query">Найти штат</label><form id="form"><input id="query" type="search" inputmode="numeric" placeholder="Например, 768"><button>Найти</button></form><p id="error" role="status"></p></div>
+<div><div class="label">Тип карты</div><div id="kinds"></div></div>
+<div id="sea" hidden><label for="shore">Торговые посты</label><select id="shore"></select><p class="fine" style="margin-top:7px" id="matches"></p></div>
+<div><div class="label" id="roster"></div><div id="ids"></div></div>
+</aside>
+<section>
+<div class="ctl"><div><h2 id="title"></h2><small id="desc"></small></div>
+<div class="row" id="controls">
+<button id="toggle" hidden>Снимок</button><button id="minus" aria-label="Отдалить">−</button><button id="scale" title="Показать целиком">100%</button><button id="plus" aria-label="Приблизить">+</button>
+</div></div>
+<div id="view"><div id="map"></div><div id="empty" hidden><h2 id="ruin"></h2><p>В обзорной съёмке этот штат отмечен как руины. Детальная съёмка пропущена, определить планировку нельзя.</p><button id="again">К живым штатам</button></div></div>
+<div id="note">Колёсико меняет масштаб, зажатая левая кнопка перемещает карту. Щелчок по проценту возвращает общий вид.</div>
+</section>
+<article>
+<div id="current"><h2 id="state"></h2><p id="when"></p><div id="links"></div></div>
+<div id="layers"><label for="levels">Уровень объекта</label><select id="levels"></select><p id="focus"></p><div class="legend" id="key"></div><p>Нажмите на вид объекта, чтобы выделить его. Повторное нажатие снимает выделение.</p></div>
+<div id="download"><div class="label">Сохранить полный макет</div><div class="export"><button id="svg">↓ SVG</button><button id="png">↓ PNG</button></div><small>PNG · 5280 × 3760</small><p><a id="blank" href="#">Сетка без объектов ↓</a></p></div>
+<details><summary>Как построены схемы</summary><p>Пять типов выделены по расположению объектов на 448 панорамах. Названия условные. Для морской карты отдельно показаны восемь положений торговых постов.</p><p>Метки собраны по нескольким штатам, включая объекты без владельца. Цвет и форма указывают вид объекта, цифра показывает уровень. Звезда обозначает Аркадию.</p><p>Контуры восстановлены по повторяющимся линиям территорий. Общая сетка и расположение меток приблизительны. Время съёмки московское.</p></details>
+</article></main></div>
+<script id="data" type="application/json">@@JSON</script>
+<script>
+const $=id=>document.getElementById(id);
+const {local,models,blank,groups,kinds,states,base}=JSON.parse($('data').textContent);
+let cur,model,zoom=1,tx=0,ty=0,grab=null,picked=-1,level=0,photo=false;
+function button(caption,fn,cls=''){let b=document.createElement('button');b.innerHTML=caption;b.className=cls;b.onclick=fn;return b}
+function view(){let w=$('view').clientWidth,h=$('view').clientHeight;tx=Math.max(-w*(zoom-1)/2,Math.min(w*(zoom-1)/2,tx));ty=Math.max(-h*(zoom-1)/2,Math.min(h*(zoom-1)/2,ty));$('map').style.transform='translate('+tx+'px,'+ty+'px) scale('+zoom+')';$('scale').textContent=Math.round(100*zoom)+'%'}
+function reset(){zoom=1;tx=ty=0;view()}
+function magnify(m,x=0,y=0){let z=Math.max(1,Math.min(14,zoom*m));tx=x-(x-tx)*z/zoom;ty=y-(y-ty)*z/zoom;zoom=z;view()}
+$('view').onwheel=e=>{if(!model)return;e.preventDefault();const box=$('view').getBoundingClientRect();magnify(e.deltaY<0?1.22:1/1.22,e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2)};
+$('view').onpointerdown=e=>{if(!model||e.button!==0)return;grab=[e.clientX-tx,e.clientY-ty];$('view').setPointerCapture(e.pointerId)};
+$('view').onpointermove=e=>{if(grab){tx=e.clientX-grab[0];ty=e.clientY-grab[1];view()}};
+$('view').onlostpointercapture=$('view').onpointerup=$('view').onpointercancel=()=>grab=null;
+$('minus').onclick=()=>magnify(.75);$('plus').onclick=()=>magnify(1/.75);$('scale').onclick=reset;
+window.addEventListener('resize',view);
+function filters(){
+ if(!model||photo)return;
+ let n=0;const counts=kinds.map(()=>0);
+ $('map').querySelectorAll('#objects .point').forEach((el,j)=>{
+   const [i,l]=model.pp[j];let ok=!level||l===level,active=ok&&(picked<0||picked===i);
+   if(ok)counts[i]++;if(active)n++;
+   el.style.opacity=active?'1':'.085';
+ });
+ $('focus').textContent='Выделено '+n+' из '+model.pp.length;
+ $('key').replaceChildren();
+ for(let [i,[w,c,s]] of kinds.entries()){
+   if(!model.pp.some(p=>p[0]===i))continue;
+   let b=button('<i class="'+s+'" style="background:'+c+'"></i>'+w+'<b>'+counts[i]+'</b>',()=>{picked=picked===i?-1:i;filters()},picked===i?'active':'');
+   b.setAttribute('aria-pressed',String(picked===i));$('key').appendChild(b);
+ }
+}
+function draw(){
+ $('toggle').textContent=photo?'Макет':'Снимок';
+ $('layers').hidden=photo||!model;
+ $('map').innerHTML=model?(photo?'<img alt="Панорама штата" draggable="false" src="'+base+'mid/'+cur[0]+'.jpg">':model.pic):'';
+ $('note').textContent=photo?'Показана уменьшенная панорама. Ссылка «Оригинал HD» открывает исходное разрешение.':'Масштаб — колёсиком. Перемещение — левой кнопкой. Нажмите на процент, чтобы увидеть всю карту.';
+ filters();reset();
+}
+function choose(id){
+ let s=states[id-1];if(!s||s[0]!==id){$('error').textContent='Введите целый номер от 1 до 1117.';return}
+ $('error').textContent='';let last=cur;cur=s;let [num,k,j,when]=s;model=models[j];photo=false;picked=-1;level=0;
+ let g=groups[k];$('title').textContent=g.label;$('state').textContent='Штат № '+num;
+ $('desc').textContent=model?(model.side?'Посты '+model.side+' · ':'')+model.pp.length+' объектов на схеме':'Планировка неизвестна';
+ $('when').textContent=model?(local?'Снято '+when.slice(11)+' МСК':'Схема по группе однотипных штатов'):'По обзорной съёмке';
+ $('links').innerHTML=local&&model?'<a target="_blank" href="'+base+'maps/'+num+'.jpg">Оригинал HD ↗</a><a href="Союзы.html#'+num+'">Союзы ↗</a>':'';
+ $('controls').hidden=$('download').hidden=!model;$('toggle').hidden=!local;$('empty').hidden=!!model;$('ruin').textContent='№ '+num+' · Руины';
+ $('kinds').replaceChildren();groups.forEach((g,i)=>$('kinds').appendChild(button('<span>'+(i<5?'0'+(i+1):'—')+'</span>'+g.label+'<b>'+g.ids.length+'</b>',()=>go(i===5?g.ids[0]:models[i].ref),k===i?'active':'')));
+ $('sea').hidden=k!==4;
+ if(k===4){$('shore').value=String(j);$('matches').textContent='Этот вариант у № '+model.ids.join(', ')}
+ $('roster').textContent='Штаты группы · '+g.ids.length;$('ids').replaceChildren();
+ for(let n of g.ids)$('ids').appendChild(button(String(n),()=>go(n),n===num?'active':k===4&&model.ids.includes(n)?'variant':''));
+ if(model){
+  $('levels').innerHTML='<option value="0">Все уровни</option>'+[1,2,3,4,5,6].filter(n=>model.pp.some(p=>p[1]===n)).map(n=>'<option value="'+n+'">Уровень '+n+'</option>').join('');
+  $('levels').value='0';
+ }
+ if(!last||last[1]!==k)$('left').scrollTop=0;
+ draw();
+}
+function go(n,clear=true){if(clear)$('query').value='';choose(n);if(model||states[n-1]){try{history.replaceState(null,'','#'+cur[0])}catch{}}}
+$('toggle').onclick=()=>{photo=!photo;draw()};
+$('levels').onchange=()=>{level=+$('levels').value;picked=-1;filters()};
+$('shore').innerHTML=models.slice(4).map(t=>'<option value="'+t.j+'">'+t.side+'</option>').join('');
+$('shore').onchange=()=>go(models[+$('shore').value].ref);
+$('form').onsubmit=e=>{e.preventDefault();let q=$('query').value.replace(/^[№#\s]+/,'').trim();go(/^\d+$/.test(q)?Number(q):0,false)};
+$('again').onclick=()=>go(models[0].ref);
+function save(blob,file){let a=document.createElement('a');let url=URL.createObjectURL(blob);a.href=url;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+const asSvg=m=>new Blob([m.pic],{type:'image/svg+xml;charset=utf-8'});
+$('svg').onclick=()=>save(asSvg(model),model.file);
+$('blank').onclick=e=>{e.preventDefault();save(asSvg(blank),blank.file)};
+$('png').onclick=()=>{
+ let m=model,img=new Image(),url=URL.createObjectURL(asSvg(m));
+ $('png').disabled=true;
+ function done(){URL.revokeObjectURL(url);$('png').disabled=false}
+ img.onerror=()=>{done();$('error').textContent='Ошибка отрисовки. Откройте PNG в папке макетов.'};
+ img.onload=()=>{let canvas=document.createElement('canvas');canvas.width=5280;canvas.height=3760;canvas.getContext('2d').drawImage(img,0,0,5280,3760);canvas.toBlob(b=>{if(b)save(b,m.file.replace('.svg','.png'));done()})};
+ img.src=url;
+};
+choose(states[Number(location.hash.slice(1))-1]?.[0]||models[0].ref);
+</script></body></html>

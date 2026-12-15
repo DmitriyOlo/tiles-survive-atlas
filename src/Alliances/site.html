@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1e29"><title>Tiles Survive · Атлас штатов</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{color-scheme:dark;--line:#304753;--accent:#77e6ce;--muted:#a9beca;--nav:#0d1e2a}
+body{margin:0;height:100dvh;background:var(--nav);font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#f6fafb;display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums}
+a,button,input,select{font:inherit;color:inherit}a{text-decoration:none}a,button{cursor:pointer}button{border:none;background:none;padding:0}
+button:hover,a:hover{color:var(--accent)}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#top{display:flex;align-items:center;gap:clamp(12px,2.4vw,48px);padding:0 20px;min-height:70px;flex-shrink:0;border-bottom:1px solid var(--line);position:relative;z-index:10}
+#home{display:flex;align-items:center;text-align:left;gap:11px;white-space:nowrap}#home b{display:block;font-size:19px;letter-spacing:-.4px}#home small{display:block;font-size:10px;font-weight:600;letter-spacing:2.4px;color:#8ce4d0}#sections{display:flex;gap:clamp(12px,1.8vw,35px);align-self:stretch}
+#sections button{color:var(--muted);font-weight:600;font-size:15px;position:relative;white-space:nowrap}
+#sections button[aria-current=page]{color:#fff}#sections button[aria-current=page]:after{content:"";position:absolute;background:var(--accent);height:3px;bottom:0;left:0;right:0;border-radius:4px 4px 0 0}
+#sections button:hover{color:#fff}
+#quick{margin-left:auto;position:relative;display:flex;align-items:center;background:#182f3d;border:1px solid #375161;border-radius:9px;width:clamp(180px,19vw,344px);min-width:100px;padding:0 9px 0 12px;gap:7px;height:39px}
+#quick svg{color:#b4cad6;flex-shrink:0}#quick:focus-within{border-color:var(--accent)}
+#needle{border:0;outline:0;background:none;width:100%;min-width:50px}#needle::placeholder{color:#adbfcb}#needle::-webkit-search-cancel-button{display:none}
+#hit{color:var(--accent);white-space:nowrap;font-size:13px;font-weight:600;padding:3px 4px;border-radius:5px}
+#hit:hover{background:#265259}
+#suggest,#files{position:absolute;background:#152c3a;border:1px solid #3c5869;z-index:40;top:calc(100% + 9px);max-height:65dvh;overflow:auto;right:0;width:min(330px,90vw);border-radius:11px;box-shadow:0 20px 50px #00101777;padding:7px}
+#suggest button,#files a{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;padding:10px 12px;border-radius:6px;width:100%}#files a:hover,#suggest button:hover,#suggest .first{background:#224454}#suggest small,#files small{color:var(--muted);font-size:12px}#files small{margin-left:auto}#files h3,#suggest p{padding:10px 12px;font-size:13px;color:var(--muted);margin:0}#files h3{font-weight:500;border-bottom:1px solid var(--line);margin-bottom:3px}
+#options{position:relative}#down{border:1px solid #355361;border-radius:8px;display:flex;align-items:center;gap:7px;height:39px;padding:0 12px;white-space:nowrap}#content{flex:1;min-height:0;position:relative}
+.workspace{height:100%;overflow:auto;display:block}
+dialog{background:#122733;color:#f1f8f8;border-radius:14px;border:1px solid #375666;padding:0;max-width:95vw;max-height:95dvh;width:950px}dialog::backdrop{background:#030e18cc;backdrop-filter:blur(4px)}
+.dialogHead{position:sticky;top:0;background:#122733;z-index:1;display:flex;align-items:center;padding:15px 20px;border-bottom:1px solid var(--line);gap:18px}.dialogHead b{font-size:17px}.dialogHead button{margin-left:auto;font-size:24px;line-height:1}.dialogHead a,#records a{color:var(--accent)}
+#records{padding:15px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:7px}#records>div{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#193543;padding:10px 13px;border-radius:7px}
+#photoDialog{width:96vw}#zoomImage{overflow:auto;max-height:calc(93dvh - 60px);text-align:center;background:#081822}#zoomImage img{display:block;max-height:calc(93dvh - 60px);max-width:100%;margin:auto;cursor:zoom-in}#zoomImage img.full{max-height:none;max-width:none;cursor:zoom-out}
+@media(max-width:1110px){#top{padding:0 13px;gap:16px;min-height:61px}#sections{gap:16px}#down span{display:none}#home b{font-size:17px}#sections button{font-size:14px}#quick{width:210px}}
+@media(max-width:880px){#top{display:grid;grid-template-columns:1fr minmax(168px,1.1fr) auto;grid-template-rows:49px 40px;gap:0 9px;padding-top:4px}#sections{grid-area:2/1/3/-1;justify-content:space-around;gap:12px}#quick{width:100%;padding:0 5px}#home svg{width:27px}#home{gap:6px}#suggest{right:-40px}#down{padding:0 9px}}
+@media(max-width:485px){#home b{font-size:14px}#home svg{display:none}#home small{font-size:9px;letter-spacing:1.6px}#top{padding-inline:9px;gap:0 5px}#sections button{font-size:13px}#needle{font-size:13px}#quick{height:34px}#down{height:34px}}
+</style></head>
+<body>
+<header id="top">
+<button id="home" title="Показать весь мир"><svg width="35" height="39" viewBox="0 0 38 42" fill="none" stroke="#7ee8cf" stroke-width="2.3" stroke-linejoin="round"><path d="M2 14 19 3l17 11-17 11Z" fill="#227e75"/><path d="M2 21l17 11 17-11M2 28l17 11 17-11M11 8l17 11M10 19 27 8"/></svg><span><b>Атлас штатов</b><small>TILES SURVIVE</small></span></button>
+<nav id="sections" aria-label="Разделы атласа"><button data-page="world">Мир</button><button data-page="alliances">Союзы</button><button data-page="layouts">Макеты</button><button data-page="review">Сверка</button></nav>
+<form id="quick" role="search" autocomplete="off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15 22 22"/></svg><input id="needle" type="search" placeholder="№ или тег" aria-label="Номер штата или тег союза" maxlength="24"><button id="hit" type="button" title="Показать выбранный штат на карте"></button><div id="suggest" hidden></div></form>
+<div id="options"><button id="down" aria-label="Скачать данные" aria-expanded="false"><svg width="17" height="18" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M11 2v12m-5-5 5 5 5-5M3 14v5h16v-5"/></svg><span>Скачать</span></button>
+<div id="files" hidden>
+<h3>Съёмка 15 декабря 2026 года</h3>
+<a href="Макеты-карт.zip" download>Все макеты <small>ZIP · 13 МБ</small></a>
+<a href="Типы-карт-HD.csv" download>Штаты и типы карт<small>CSV</small></a><a href="Штаты-по-картам-HD.txt" download>Штаты по типам<small>TXT</small></a><a href="Союзы-по-штатам.csv" download>Союзы по штатам<small>CSV</small></a><a href="Захваты.csv" download>Захваты<small>CSV</small></a>
+<a href="Сверка-тегов.csv" download>Сверка тегов<small>CSV</small></a><a href="Сверка-объектов.csv" download>Сверка объектов<small>CSV</small></a><a href="Макеты-карт/Объекты.csv" download>Координаты макетов<small>CSV</small></a><a href="Штаты.csv" download>Границы и соседи<small>CSV</small></a>
+</div></div></header>
+<main id="content"></main>
+<dialog id="frames"><div class="dialogHead"><b id="frameTitle"></b><button aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div><div id="records"></div></dialog>
+<dialog id="photoDialog"><div class="dialogHead"><b id="imageTitle"></b><a id="downloadImage" download>Скачать</a><button aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div><div id="zoomImage"><img id="image" alt="Исходный снимок"></div></dialog>
+@@TEMPLATES
+<script>
+'use strict';
+const views={};
+@@METHODS
+const el=id=>document.getElementById(id);
+const db=JSON.parse(el('alliances-ui').content.getElementById('data').textContent);
+const statesById=new Map(db.data.map(s=>[s.id,s])),tagIndex=new Map();
+for(const s of db.data)for(const o of s.a){if(!tagIndex.has(o[0]))tagIndex.set(o[0],new Set());tagIndex.get(o[0]).add(s.id)}
+const app={
+  page:'',id:1117,db,statesById,modules:{},locked:false,
+  changed(id){
+    if(app.locked||!statesById.has(id)||id===app.id)return;
+    app.id=id;sync(false)
+  },
+  go(page,id=app.id,options={}){
+    if(!statesById.has(id)||!Object.hasOwn(views,page))return;
+    if(app.locked)return;
+    app.locked=true;
+    try{
+      const changedPage=app.page!==page,prev=app.modules[app.page];
+      if(changedPage&&prev){prev.api.suspend?.();prev.host.hidden=true}
+      app.page=page;app.id=id;
+      let part=app.modules[page];
+      if(!part){
+        const host=document.createElement('div');host.className='workspace';el('content').append(host);
+        const root=host.attachShadow({mode:'open'});root.append(el(page+'-ui').content.cloneNode(true));
+        root.addEventListener('click',e=>{
+          let target=e.target.closest('a,button');if(!target)return;
+          if(target.dataset.jump){e.preventDefault();app.go(target.dataset.jump);return}
+          if(target.hasAttribute('data-frames')){e.preventDefault();app.frames();return}
+          if(target.tagName!=='A'||target.hasAttribute('download'))return;
+          const path=target.getAttribute('href')||'', [name,hash]=path.split('#');
+          const tab={'Союзы.html':'alliances','Типы-карт-HD.html':'layouts','Сверка.html':'review','atlas.html':'world'}[name];
+          if(tab){e.preventDefault();app.go(tab,Number(hash)||app.id);return}
+          if(/\.(jpg|png)$/i.test(path)){e.preventDefault();app.photo(path,target.textContent)}
+        });
+        const api=views[page](root,app);part=app.modules[page]={host,root,api};
+      }
+      part.host.hidden=false;
+      part.api.open(id,options);
+      if(changedPage||options.search)part.host.scrollTop=0;
+      app.id=part.api.selected?.()||app.id;
+      sync(changedPage&&!options.restore&&!options.init);
+      dismiss()
+    }finally{app.locked=false}
+  },
+  frames(){
+    let id=app.id,slot=el('records');slot.replaceChildren();
+    if(statesById.get(id).s!==1)return;
+    el('frameTitle').textContent='Штат № '+id+' · 27 исходных кадров';
+    for(let i=1;i<=27;i++){
+      const n=id+'/'+String(i).padStart(3,'0')+'.png',row=document.createElement('div');
+      for(const [key,text] of [['raw','Кадр '+i],['labels','Подписи'],['proof','Рамка']]){
+        const a=document.createElement('a');a.textContent=text;a.href=db.src+key+'/'+n;
+        a.onclick=e=>{e.preventDefault();app.photo(a.getAttribute('href'),key==='raw'?text:text+' · кадр '+i)};row.append(a)
+      }
+      slot.append(row)
+    }
+    el('frames').showModal()
+  },
+  photo(path,title){
+    const c=el('image'),holder=el('zoomImage');el('imageTitle').textContent='№ '+app.id+' · '+title.replace('↗','').trim();
+    el('downloadImage').href=path;c.classList.remove('full');c.src=path;el('photoDialog').showModal();
+    holder.scrollTop=holder.scrollLeft=0;
+    c.onclick=e=>{let b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+      if(c.classList.toggle('full')){holder.scrollLeft=x*c.naturalWidth-holder.clientWidth/2;holder.scrollTop=y*c.naturalHeight-holder.clientHeight/2}}
+  }
+};
+el('photoDialog').onclose=()=>el('image').removeAttribute('src');
+for(let d of [el('photoDialog'),el('frames')])d.onclick=e=>{if(e.target===d)d.close()};
+const tabs=Array.from(el('sections').children);
+function sync(push){
+ let s=statesById.get(app.id),current=tabs.find(t=>t.dataset.page===app.page);
+ for(let t of tabs)t.setAttribute('aria-current',t===current?'page':'false');
+ el('hit').textContent='№ '+app.id;el('hit').title=s.kind+' · показать на карте';
+ document.title=current.textContent+' · № '+app.id+' · Tiles Survive';
+ let hash='#'+app.page+'/'+app.id;
+ if(hash!==location.hash){try{history[push?'pushState':'replaceState'](null,'',hash)}catch{location.hash=hash}}
+}
+function route(init=false){
+ let [name,number]=location.hash.slice(1).split('/');
+ let page=Object.hasOwn(views,name)?name:'world',id=Number(number||name);
+ app.go(page,statesById.has(id)?id:page==='alliances'?327:1117,{restore:true,init,overview:init&&!number&&!id,search:!!number&&!init})
+}
+const input=el('needle'),results=el('suggest');
+function dismiss(){results.hidden=el('files').hidden=true;el('down').setAttribute('aria-expanded','false');input.value='';input.blur()}
+function lookup(){
+ results.replaceChildren();let v=input.value.trim().replace(/^(штат\s*)?[№# ]*/i,'').replace(/[\[\]]/g,''),q=v.toLowerCase();
+ results.hidden=!q;if(!q)return;
+ const add=(left,right,fn)=>{let b=document.createElement('button');b.type='button';b.className=results.children.length?'':'first';
+ let label=document.createElement('strong');label.textContent=left;let hint=document.createElement('small');hint.textContent=right;b.append(label,hint);b.onclick=fn;results.append(b)};
+ if(/^\d+$/.test(q)){
+  for(let s of db.data.filter(s=>String(s.id).startsWith(String(+q))).slice(0,6))add('Штат № '+s.id,s.kind,()=>app.go(app.page,s.id,{search:true}))
+ }
+ const tags=[...tagIndex.keys()].filter(k=>k.toLowerCase().includes(q)).sort((a,b)=>(b===v)-(a===v)||(+b.toLowerCase().startsWith(q))-(+a.toLowerCase().startsWith(q))||tagIndex.get(b).size-tagIndex.get(a).size);
+ for(let k of tags.slice(0,results.children.length?2:8)){
+   let ids=tagIndex.get(k);add('['+k+']','Штатов · '+ids.size,()=>app.go('alliances',ids.has(app.id)?app.id:ids.values().next().value,{tag:k,search:true}))
+ }
+ if(!results.children.length)results.innerHTML='<p>Нет такого номера или тега в съёмке.</p>'
+}
+input.oninput=lookup;
+el('quick').onsubmit=e=>{e.preventDefault();results.querySelector('button')?.click()};
+input.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('button')?.focus()}};
+results.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();(e.key==='ArrowDown'?e.target.nextElementSibling||e.target:e.target.previousElementSibling||input).focus()}};
+el('down').onclick=()=>{let show=el('files').hidden;dismiss();el('files').hidden=!show;el('down').setAttribute('aria-expanded',String(show))};
+el('files').onclick=()=>dismiss();
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#options,#quick'))dismiss()});
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;
+ if(e.key==='Escape')dismiss();
+ if(e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|SELECT|TEXTAREA/.test(e.composedPath()[0].tagName)){e.preventDefault();input.focus();input.select()}
+});
+for(let t of tabs)t.onclick=()=>app.go(t.dataset.page);
+el('hit').onclick=()=>app.go('world',app.id,{search:true});
+el('home').onclick=()=>app.go('world',app.id,{overview:true});
+window.addEventListener('hashchange',()=>route());
+route(true);
+</script>
+</body></html>
