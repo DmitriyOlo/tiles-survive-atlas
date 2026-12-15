@@ -31,9 +31,20 @@ function buildSample(test) {
   mkdir(dist);
   for (const dir of ['world','layouts','portable']) copy(path.join(src,dir),work);
   copy(path.join(src,'Alliances'),ui);
-  copy(path.join(sample,'tables'),out);
+  // Keep the repository paths ASCII so Windows tar can unpack them in any locale.
+  const tables = {
+    'world.json':'world.json', 'states.csv':'Штаты.csv', 'alliances.csv':'Союзы-по-штатам.csv',
+    'captures.csv':'Захваты.csv', 'review-tags.csv':'Сверка-тегов.csv',
+    'review-objects.csv':'Сверка-объектов.csv'
+  };
+  for (const [source,filename] of Object.entries(tables)) {
+    copy(path.join(sample,'tables',source),path.join(out,filename));
+  }
   copy(path.join(sample,'data'),work);
-  copy(path.join(sample,'survey'),path.join(out,survey));
+  const surveyRoot = path.join(out,survey);
+  copy(path.join(sample,'survey','mini'),path.join(surveyRoot,'mini'));
+  copy(path.join(sample,'survey','settings.txt'),path.join(surveyRoot,'settings.txt'));
+  copy(path.join(sample,'survey','states.csv'),path.join(surveyRoot,'Список.csv'));
   copy(path.join(sample,'panoramas'),path.join(work,'portal-webp'));
   copy(path.join(sample,'proof'),path.join(work,'share-proof'));
   copy(path.join(sample,'mosaic'),path.join(out,'mosaic'));
