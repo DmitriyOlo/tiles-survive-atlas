@@ -1042,7 +1042,13 @@ sealed class ControlWindow : Form
     [DllImport("user32.dll",SetLastError=true)] static extern uint SendInput(uint count, Input[] events,int size);
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr context);
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
-    static readonly string GameFolder=Environment.GetEnvironmentVariable("TILES_SURVIVE_NGAME") ?? @"D:\FunPlus\Tiles Survive\ngame";
+    static readonly string GameFolder=Environment.GetEnvironmentVariable("TILES_SURVIVE_NGAME");
+    static bool IsGameFolder(string path){
+        if(String.IsNullOrEmpty(path))return false;
+        if(!String.IsNullOrWhiteSpace(GameFolder))
+            return String.Equals(path,GameFolder.TrimEnd('\\','/'),StringComparison.OrdinalIgnoreCase);
+        return path.EndsWith(@"\Tiles Survive\ngame",StringComparison.OrdinalIgnoreCase);
+    }
     static bool Held(Keys k){return (GetAsyncKeyState((int)k)&0x8000)!=0;}
     static bool Target(IntPtr h)
     {
@@ -1057,7 +1063,7 @@ sealed class ControlWindow : Form
                 Version number;
                 return string.Equals(Path.GetFileName(path),"tspc.exe",StringComparison.OrdinalIgnoreCase)
                     &&Version.TryParse(version,out number)
-                    &&string.Equals(Path.GetDirectoryName(folder),GameFolder,StringComparison.OrdinalIgnoreCase);
+                    &&IsGameFolder(Path.GetDirectoryName(folder));
             }
     }
     static Rectangle BoundsOf(IntPtr h)
@@ -1284,7 +1290,7 @@ sealed class ControlWindow : Form
         }
     }
     void Collect(){
-        string msg="Пауза.";store=null;
+        string msg="Пауза.";store=null;bool completed=false;
         try{
             if(!Target(game))throw new Exception("Нажми клавишу в активном окне ПК-клиента TilesSurvive.");
             box=BoundsOf(game);
@@ -1309,7 +1315,7 @@ sealed class ControlWindow : Form
                 int dir=store.World.Plan(p);
                 if(dir<0){
                     if(!store.World.Complete())throw new Exception("Остались недоступные участки. Проверь список.");
-                    msg="Обход завершён. Открой «Карта.html» в папке съёмки.";break;
+                    completed=true;msg="Обход завершён. Открой «Карта.html» в папке съёмки.";break;
                 }
                 // Validate again after potentially long rendering or disk operations.
                 Stable(65);
@@ -1329,11 +1335,73 @@ sealed class ControlWindow : Form
             string text=msg+"\r\n"+Summary();
             BeginInvoke((Action)delegate{
                 busy=false;projects.Enabled=true;LoadFolders(folder);feedback.Text=text;
+                if(completed&&autoBuild.Checked)StartAtlas(folder);
             });
         }
     }
     readonly ComboBox projects=new ComboBox();
     readonly CheckBox png=new CheckBox();
+    readonly CheckBox autoBuild=new CheckBox();
+    readonly Button buildButton=new Button(), importButton=new Button(), openButton=new Button();
+    bool building;
+    string lastOutput;
+    static string OutputOf(string dir){return Path.Combine(dir,"Atlas","Atlas.html");}
+    public static int BuildAtlas(string dir,Action<string> progress){
+        if(!File.Exists(Path.Combine(dir,"Список.csv")))throw new Exception("Выберите папку HD с файлом Список.csv.");
+        string app=Path.Combine(root,"app");
+        if(!Directory.Exists(app))app=Path.GetFullPath(Path.Combine(root,".."));
+        string entry=Path.Combine(app,"src","auto","pipeline.cjs");
+        string runtime=Path.Combine(app,"runtime","node.exe");
+        if(!File.Exists(entry)||!File.Exists(Path.Combine(app,"bin","AtlasMedia.exe")))
+            throw new Exception("Распакуйте весь комплект программы. Для исходников запустите Compile.cmd.");
+        if(!File.Exists(runtime)){
+            if(Directory.Exists(Path.Combine(root,"app")))throw new Exception("Нет app/runtime/node.exe. Распакуйте весь ZIP.");
+            runtime="node.exe";
+        }
+        var ps=new ProcessStartInfo(runtime,"\""+entry+"\" \""+Path.GetFullPath(dir).TrimEnd('\\')+"\""){
+            WorkingDirectory=app,UseShellExecute=false,CreateNoWindow=true,
+            RedirectStandardOutput=true,RedirectStandardError=true,
+            StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8
+        };
+        ps.EnvironmentVariables.Remove("NODE_OPTIONS");
+        ps.EnvironmentVariables.Remove("NODE_PATH");
+        string log=Path.Combine(dir,"Atlas-build.log");
+        using(var p=new Process{StartInfo=ps})
+        using(var writer=new StreamWriter(log,false,Encoding.UTF8)){
+            writer.AutoFlush=true;
+            DataReceivedEventHandler receive=delegate(object s,DataReceivedEventArgs e){
+                if(String.IsNullOrWhiteSpace(e.Data))return;
+                lock(writer){writer.WriteLine(e.Data);}
+                progress(e.Data);
+            };
+            p.OutputDataReceived+=receive;p.ErrorDataReceived+=receive;p.Start();
+            p.BeginOutputReadLine();p.BeginErrorReadLine();p.WaitForExit();
+            return p.ExitCode;
+        }
+    }
+    void StartAtlas(string dir){
+        if(busy||building)return;
+        building=true;buildButton.Enabled=importButton.Enabled=projects.Enabled=png.Enabled=openButton.Enabled=false;
+        feedback.Text="Идёт сборка атласа. Можно пользоваться мышью и свернуть игру.";
+        new Thread(delegate(){
+            string result;
+            try{
+                string last="";
+                int exit=BuildAtlas(dir,delegate(string s){
+                    last=s;Status("Атлас  /  Обработка на компьютере\r\n"+s+"\r\nИгру можно свернуть.");
+                });
+                if(exit==0&&File.Exists(OutputOf(dir))){
+                    lastOutput=OutputOf(dir);
+                    result="Готово. Для передачи достаточно файла Atlas.html.\r\n"+lastOutput;
+                }else result="Ошибка сборки. Подробности в Atlas-build.log в папке съёмки.\r\n"+last;
+            }catch(Exception e){result="Ошибка сборки. "+e.GetBaseException().Message;}
+            BeginInvoke((Action)delegate{
+                building=false;projects.Enabled=importButton.Enabled=true;
+                png.Enabled=projects.SelectedIndex==0;buildButton.Enabled=projects.SelectedIndex>0;
+                openButton.Enabled=File.Exists(lastOutput);feedback.Text=result;
+            });
+        }){IsBackground=true}.Start();
+    }
     readonly Label feedback=new Label();
     readonly System.Windows.Forms.Timer tick=new System.Windows.Forms.Timer();
     static readonly string root=AppDomain.CurrentDomain.BaseDirectory;
@@ -1346,6 +1414,7 @@ sealed class ControlWindow : Form
         projects.SelectedIndex=i>0?i:projects.Items.Count>1?1:0;
     }
     void Listen(object sender,EventArgs e){
+        if(building)return;
         bool f7=Held(Keys.F7),f8=Held(Keys.F8),down=f7||f8,was=pressed;pressed=down;
         if(busy){
             if(Held(Keys.F10)||Held(Keys.Escape)||Held(Keys.RButton))abort=true;
@@ -1356,7 +1425,8 @@ sealed class ControlWindow : Form
             game=GetForegroundWindow();
             if(!Target(game)){feedback.Text="Нужен активный ПК-клиент TilesSurvive. Переключись в игру и повтори.";return;}
             folder=Path.Combine(root,projects.SelectedIndex>0?projects.Text:"HD-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,4));
-            lossless=png.Checked;single=f8;abort=false;busy=true;projects.Enabled=png.Enabled=false;
+            lossless=png.Checked;single=f8;abort=false;busy=true;
+            projects.Enabled=png.Enabled=buildButton.Enabled=importButton.Enabled=openButton.Enabled=autoBuild.Enabled=false;
             feedback.Text="Проверяю обзор и загружаю журнал…";
             new Thread(Collect){IsBackground=true}.Start();
         }catch(Exception ex){busy=false;projects.Enabled=true;png.Enabled=projects.SelectedIndex==0;feedback.Text=ex.Message;}
@@ -1365,30 +1435,59 @@ sealed class ControlWindow : Form
         var a=new Label();a.SetBounds(23,y,574,h);a.Text=text;Controls.Add(a);
     }
     public ControlWindow(){
-        Text="MapSurvey Live 2   ·   Только живые штаты";
+        Text="Tiles Survive Atlas   ·   Съёмка и сборка";
         Font=new Font("Segoe UI",15F,FontStyle.Regular,GraphicsUnit.Pixel);
         ForeColor=Color.FromArgb(25,46,60);BackColor=Color.FromArgb(240,245,247);
-        AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(620,487);
+        AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(620,560);
         FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;
         StartPosition=FormStartPosition.CenterScreen;
         Line("ТОЛЬКО ЖИВЫЕ ШТАТЫ     /     Руины отмечаются без съёмки",20,28);
         projects.DropDownStyle=ComboBoxStyle.DropDownList;projects.SetBounds(23,54,574,32);
-        projects.SelectedIndexChanged+=delegate{png.Enabled=projects.SelectedIndex==0;png.Checked=false;
+        projects.SelectedIndexChanged+=delegate{
+            autoBuild.Enabled=importButton.Enabled=true;
+            png.Enabled=projects.SelectedIndex==0;png.Checked=projects.SelectedIndex==0;
+            buildButton.Enabled=projects.SelectedIndex>0;
+            lastOutput=projects.SelectedIndex>0?OutputOf(Path.Combine(root,projects.Text)):null;
+            openButton.Enabled=File.Exists(lastOutput);
             if(projects.SelectedIndex>0)try{png.Checked=File.ReadAllText(Path.Combine(root,projects.Text,"settings.txt")).Trim().EndsWith(";png");}catch{}};
         Controls.Add(projects);LoadFolders(null);
-        png.SetBounds(23,91,574,30);png.Text="Хранить исходники в PNG  ·  по умолчанию JPEG 98 + подписи PNG";
+        png.SetBounds(23,91,574,30);png.Text="Исходники PNG для распознавания тегов  ·  если выключено, JPEG 98";
         Controls.Add(png);
         Line("Разверни игру на одном экране. Отдали карту до обзора штатов с белой рамкой. Нажми нужную клавишу, когда игра активна.",139,51);
         Line("F8      Только текущий штат с проверкой покрытия\r\nF7      Весь мир или продолжение выбранной съёмки\r\nF10    Удерживай для паузы. Также работают Esc и правая кнопка.",199,86);
         Line("Во время работы оставь мышь и окно игры свободными. Для продолжения сохрани размер окна. Выбери «Новая съёмка» для повторного обхода.",289,65);
-        feedback.SetBounds(23,364,574,116);feedback.ForeColor=Color.FromArgb(0,96,98);
+        autoBuild.SetBounds(23,345,574,28);autoBuild.Text="Автоматически собрать единый HTML после полного обхода F7";
+        autoBuild.Checked=true;Controls.Add(autoBuild);
+        buildButton.SetBounds(23,382,174,38);buildButton.Text="Собрать атлас";
+        importButton.SetBounds(205,382,192,38);importButton.Text="Из другой папки…";
+        openButton.SetBounds(405,382,192,38);openButton.Text="Открыть атлас";
+        buildButton.Click+=delegate{if(projects.SelectedIndex>0)StartAtlas(Path.Combine(root,projects.Text));};
+        importButton.Click+=delegate{
+            using(var dlg=new FolderBrowserDialog{Description="Выберите папку HD с файлом Список.csv",ShowNewFolderButton=false}){
+                if(dlg.ShowDialog(this)==DialogResult.OK)StartAtlas(dlg.SelectedPath);
+            }
+        };
+        openButton.Click+=delegate{
+            try{if(File.Exists(lastOutput))Process.Start(new ProcessStartInfo(lastOutput){UseShellExecute=true});}
+            catch(Exception e){feedback.Text=e.Message;}
+        };
+        Controls.AddRange(new Control[]{buildButton,importButton,openButton});
+        feedback.SetBounds(23,435,574,116);feedback.ForeColor=Color.FromArgb(0,96,98);
         feedback.Text="Готов к запуску. Рекомендуется сначала F8, затем F7.\r\nСнимки и склейка обрабатываются локально.";
         Controls.Add(feedback);
-        FormClosing+=delegate(object sender,FormClosingEventArgs e){abort=true;if(busy){e.Cancel=true;feedback.Text="Заканчиваю запись. Закрой окно повторно после остановки.";}};
+        FormClosing+=delegate(object sender,FormClosingEventArgs e){
+            if(building){e.Cancel=true;feedback.Text="Дождитесь сохранения атласа. Программу можно свернуть.";return;}
+            abort=true;if(busy){e.Cancel=true;feedback.Text="Заканчиваю запись. Закрой окно повторно после остановки.";}
+        };
         tick.Interval=32;tick.Tick+=Listen;tick.Start();
     }
 
-    [STAThread] public static void Main(){
+    [STAThread] public static void Main(string[] args){
+        if(args.Length==2&&args[0]=="--build-only"){
+            try{Environment.ExitCode=BuildAtlas(args[1],delegate(string s){});}
+            catch(Exception e){Console.Error.WriteLine(e.Message);Environment.ExitCode=1;}
+            return;
+        }
         try{SetProcessDpiAwarenessContext(new IntPtr(-4));}catch(EntryPointNotFoundException){SetProcessDPIAware();}
         bool owner;
         using(Mutex mutex=new Mutex(true,"Local\\MapRouteTilesOnly",out owner)){

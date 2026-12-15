@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Tiles Survive · Атлас штатов</title><style>@@CSS</style></head>
+<body>
+<header><div class="brand"><svg width="37" height="38" viewBox="0 0 38 38" fill="none" stroke="#52dbbc" stroke-width="2.4"><path d="M2 12 19 3 36 12 19 21Z" fill="#183f42"/><path d="M2 19 19 28 36 19M2 26 19 35 36 26"/><circle cx="19" cy="12" r="2" fill="#52dbbc"/></svg><div><b>Tiles Survive</b><small id="date"></small></div></div>
+<nav id="tabs"><button data-tab="world">Карта</button><button data-tab="allies">Союзы</button><button data-tab="models">Макеты</button><button data-tab="review">Сверка</button></nav>
+<button id="export">Скачать ↓</button></header>
+<main><aside>
+<div id="summary"></div>
+<form id="search"><input id="q" type="search" aria-label="Поиск по номеру или тегу" placeholder="Номер штата или тег союза" autocomplete="off"><button title="Найти">↵</button></form>
+<select id="filter" aria-label="Фильтр"></select><div id="counter"></div>
+<div id="list"></div></aside>
+<section id="stage">
+<canvas id="cv" aria-label="Интерактивная карта штатов"></canvas>
+<div id="tools"><button id="plus" title="Приблизить">＋</button><button id="minus" title="Отдалить">−</button><button id="fit" title="Показать целиком">⛶</button></div>
+<div id="hint"></div><article id="details"></article>
+</section></main>
+<dialog id="downloads"><div class="row"><h2>Сохранить данные</h2><button class="close">×</button></div><div id="files"></div><p id="note"></p></dialog>
+<dialog id="photo"><div class="row"><b id="photoTitle"></b><a id="save" download>Сохранить ↓</a><button class="close">×</button></div><div id="scroll"><img id="image" alt="Увеличенное изображение"></div></dialog>
+<script id="data" type="application/json">@@ATLAS</script>
+<script id="grid" type="application/json">@@GRID</script>
+<div hidden>@@MEDIA</div>
+<script>@@APP</script>
+</body></html>

@@ -8,7 +8,8 @@
   },
   "scripts": {
     "build": "node build.cjs",
-    "test": "node build.cjs test",
+    "test": "node tests/auto.cjs && node build.cjs test",
+    "atlas": "node src/auto/pipeline.cjs",
     "tools": "node build.cjs tools",
     "recognize": "node build.cjs recognize"
   }

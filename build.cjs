@@ -71,6 +71,10 @@ function compile() {
   if(process.platform!=='win32') throw Error('Для компиляции программ съёмки требуется Windows x64.');
   const csc = path.join(process.env.WINDIR,'Microsoft.NET','Framework64','v4.0.30319','csc.exe');
   mkdir(bin);
+  execFileSync(csc,['/nologo','/unsafe','/optimize+','/platform:x64','/codepage:65001',
+    '/r:System.Drawing.dll','/r:System.Core.dll','/target:exe','/main:AtlasMedia',
+    '/out:'+path.join(bin,'AtlasMedia.exe'),path.join(src,'auto/AtlasMedia.cs'),
+    path.join(src,'Alliances/ScanNative.cs')],{stdio:'inherit'});
   for(const file of ['capture/MapSurveyLive2','capture/RestoreTilesSize','Alliances/ScanNative',
       'portable/ProofStore','layouts/ExportVector','layouts/Topology']) {
     const target = file.startsWith('capture/')?'winexe':'exe';
@@ -113,7 +117,9 @@ function recognize(input) {
   console.log(path.join(out,'Союзы.html'));
 }
 
-switch(process.argv[2]||'build') {
+module.exports = {compile};
+if (require.main === module) switch(process.argv[2]||'build') {
+  case 'atlas': require('./src/auto/pipeline.cjs').main(process.argv.slice(3)); break;
   case 'build': buildSample(false); break;
   case 'test': buildSample(true); break;
   case 'tools': compile(); break;

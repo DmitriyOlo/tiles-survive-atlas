@@ -34,11 +34,25 @@ unsafe class ScanNative{
   return middle+end-gap*3;
  }
  class Tag {public int X,Y,R,Q;}
- static void Frame(StringBuilder log,int id,string path){
+ internal static Bitmap Normalized(string path){
+  Bitmap b=new Bitmap(path);
+  if(b.Height==1398)return b;
+  using(b){
+   int width=(int)Math.Round(b.Width*1398.0/b.Height);
+   if(width<3000||width>4600)throw new InvalidDataException("Unexpected aspect ratio");
+   Bitmap scaled=new Bitmap(width,1398,PixelFormat.Format32bppArgb);
+   using(var g=Graphics.FromImage(scaled)){
+    g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+    g.DrawImage(b,0,0,width,1398);
+   }
+   return scaled;
+  }
+ }
+ internal static void Frame(StringBuilder log,int id,string path){
   int shot=int.Parse(Path.GetFileNameWithoutExtension(path));
-  using(Bitmap b=new Bitmap(path)){
+  using(Bitmap b=Normalized(path)){
    int w=b.Width,h=b.Height;
-   if(w!=3654||h!=1398)throw new Exception("size "+w+"x"+h);
+   if(w<3000||w>4600||h!=1398)throw new Exception("size "+w+"x"+h);
    var d=b.LockBits(new Rectangle(0,0,w,h),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb);
    byte* a=(byte*)d.Scan0;int st=d.Stride;
    var tags=new List<Tag>();

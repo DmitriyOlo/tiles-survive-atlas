@@ -3,6 +3,8 @@ const A=['SROANMTELPFDIVUG','XCBKWHoZG1Yrasei','nux0hmJD783p2tkz','g4dQwcbyv5uaf
 if(A.length!==96)throw Error(A);
 const glyphs=require('./glyphs.json').slice(0,80).map((g,i)=>({...g,s:Float32Array.from(g.s),c:A[i]}));
 const root=process.env.ATLAS_SURVEY || 'outputs/MapSurveyHD/HD-20261215-024625-a747/';
+const fieldWidth=Number(process.env.ATLAS_NORMAL_WIDTH)||3654;
+const ratio=Number(process.env.ATLAS_NORMAL_RATIO)||1;
 function best(u){
  if(!u)return {err:200,c:'?',delta:0}
  let err=200,d=200,c='?',ii=-1;
@@ -65,13 +67,13 @@ function recog(t){
  return {name:letters.map(a=>a.c).join(''),err:Math.max(...letters.map(a=>a.err)),delta:Math.min(...letters.map(a=>a.delta)),letters}
 }
 function pos(t,info){
- let a=info[t.n],s=+a[6],u=(t.xx+t.l-1827)/s,v=(t.yy+t.y+11.5)/s-181,k=1/(1+v*.000167);
+ let a=info[t.n],s=+a[6]*ratio,u=(t.xx+t.l-fieldWidth/2)/s,v=(t.yy+t.y+11.5)/s-181,k=1/(1+v*.000167);
  let x=+a[4]+u*k,y=+a[5]+v*k;
- let cx=+a[4]+((t.xx+t.w*.5-1827)/s)*k;
+ let cx=+a[4]+((t.xx+t.w*.5-fieldWidth/2)/s)*k;
  return {x,y,origY:t.y,cx,rad:Math.abs(cx)/1278+Math.abs(y)/904,time:a[1]};
 }
 function load(id){
  let info=Object.fromEntries(fs.readFileSync(root+'maps/'+id+'.csv','utf8').trim().split('\n').slice(1).map(l=>l.trim().split(';')).map(a=>[+a[0],a]));
- return read(id).filter(t=>t.l>=0&&t.top<12&&t.runs.length>=2&&t.sp>=1&&t.sum/t.W<16&&!(t.xx+t.l>3230&&t.yy+t.y<218)).map(t=>Object.assign(t,pos(t,info),recog(t)||{name:'?',err:99,delta:0}))
+ return read(id).filter(t=>t.l>=0&&t.top<12&&t.runs.length>=2&&t.sp>=1&&t.sum/t.W<16&&!(t.xx+t.l>fieldWidth-424&&t.yy+t.y<218)).map(t=>Object.assign(t,pos(t,info),recog(t)||{name:'?',err:99,delta:0}))
 }
 module.exports={load,recog,pos,A};

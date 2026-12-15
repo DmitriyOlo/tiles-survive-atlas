@@ -21,7 +21,7 @@ function parse(id){
   let x=t.xx+t.l,y=t.yy+t.origY;
   rows.push({id,n:t.n,r:t.r,x:t.x,y:t.y,cx:t.cx,tag,word,rank,clr:t.clr,err:t.err,delta:t.delta,e,f,q:t.q,edge:t.edge,X:x,Y:y,time:t.time,px:t.raw[14],W:t.W,bar:t.w,shape:t.raw[15]});
  }
- fs.writeFileSync(cache,JSON.stringify(rows));return rows;
+ fs.writeFileSync(cache+'.tmp',JSON.stringify(rows));fs.renameSync(cache+'.tmp',cache);return rows;
 }
 function groups(data){
  let gg=[];
